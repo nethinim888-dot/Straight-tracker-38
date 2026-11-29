@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1230"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Study Tracker</title>
+<style>
+:root{--bg:#F1F4FB;--card:#fff;--ink:#14203F;--mute:#69748C;--line:#E3E8F2;--acc:#0F766E;--sh:0 6px 22px rgba(20,32,63,.07);--sat:#FFF4DB;--in:#F4F6FB;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+:root[data-theme="dark"]{--bg:#0B1020;--card:#161D35;--ink:#ECF0FB;--mute:#94A0BC;--line:#26304F;--sat:#3A3220;--in:#0F1528;--sh:0 6px 22px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{max-width:560px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px;padding:14px 2px 10px}.top svg{width:38px;height:38px;border-radius:11px;box-shadow:var(--sh)}
+.top b{font-size:17px;display:block;line-height:1.1}.top span{font-size:11.5px;color:var(--mute)}
+.hero{background:linear-gradient(135deg,#27479F,#0C1230);color:#fff;border-radius:24px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 30px rgba(12,18,48,.35);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hi{font-size:12px;color:#BFCBF0}.hero h2{margin:2px 0 4px;font-size:24px}.hs{font-size:12.5px;color:#D3DCF6;line-height:1.45}
+.pills{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.pills span{background:rgba(255,255,255,.14);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600}
+.rg{position:relative;flex:none}.rg svg{display:block}.rt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rt b{font-size:20px}.rt span{font-size:10px;opacity:.75}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.chip{flex:none;width:50px;padding:8px 0;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center;color:var(--ink);position:relative}
+.chip small{display:block;font-size:10px;color:var(--mute);font-weight:700}.chip b{font-size:17px}
+.chip i{display:block;width:6px;height:6px;border-radius:6px;margin:4px auto 0;background:var(--line)}.chip i.h{background:#F59E0B}.chip i.f{background:#16A34A}
+.chip.on{background:var(--c);color:#fff;border-color:var(--c)}.chip.on small{color:#fff;opacity:.8}.chip.td:after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:6px;background:#F59E0B}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;margin-top:12px;box-shadow:var(--sh)}
+.card h3{margin:0 0 10px;font-size:11.5px;letter-spacing:1px;color:var(--mute)}
+.task{display:flex;gap:13px;align-items:flex-start;border-left:6px solid var(--c);cursor:pointer;user-select:none;transition:transform .12s}.task:active{transform:scale(.985)}
+.task .lab{font-size:10.5px;font-weight:800;letter-spacing:.9px;color:var(--c)}.task p{margin:4px 0 0;font-size:15px;line-height:1.45}.task.done p{opacity:.5}
+.cb{flex:none;width:36px;height:36px;border-radius:12px;border:2.5px solid var(--mute);display:grid;place-items:center;font-size:21px;color:#fff;margin-top:2px;transition:.18s}.task.done .cb{background:var(--c);border-color:var(--c);transform:rotate(360deg)}
+.ok{margin-top:12px;text-align:center;font-weight:700;padding:12px;border-radius:16px;background:linear-gradient(90deg,#DCFCE7,#D1FAE5);color:#166534}
+.note{margin-top:12px;text-align:center;padding:10px;border-radius:14px;background:var(--sat);font-size:13px}
+.tm{text-align:center}.tm .big{font-size:46px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}.tbar{height:7px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 12px}.tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F59E0B,#FBBF24)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.b{border:1px solid var(--line);background:var(--in);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:600;font-size:14px}.b.p{background:var(--acc);color:#fff;border-color:var(--acc)}.b.on{border-color:var(--acc);color:var(--acc)}.b.w{background:#DC2626;color:#fff;border-color:#DC2626}.b.f{width:100%;margin-top:8px}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:14px;background:var(--in);color:var(--ink);padding:11px;font:inherit;font-size:14px;resize:vertical}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal em{font-style:normal;text-align:center;font-size:10.5px;color:var(--mute);font-weight:700}
+.cell{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--c);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;display:grid;place-content:center;line-height:1;padding:0;position:relative}.cell small{font-size:8px;font-weight:600;opacity:.6;margin-top:2px}
+.cell.h{background:color-mix(in srgb,var(--c) 28%,var(--card));border-width:2.5px}.cell.f{background:var(--c);color:#fff}.cell.td{box-shadow:0 0 0 3px #F59E0B}.cell.sat{border-style:dashed}.cell.x{visibility:hidden}
+.pb{margin:11px 0}.pb div{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}.pb u{display:block;height:9px;border-radius:9px;background:var(--line);overflow:hidden;text-decoration:none}.pb u i{display:block;height:100%;border-radius:9px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.kp div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px;box-shadow:var(--sh)}.kp b{font-size:25px;display:block}.kp span{font-size:12px;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px}.bars div{flex:1;text-align:center;font-size:10.5px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;border-radius:8px 8px 3px 3px;background:linear-gradient(#FBBF24,#F59E0B);min-height:4px;margin-bottom:5px}
+.bd{display:grid;grid-template-columns:1fr 1fr;gap:9px}.bd div{border:1px solid var(--line);border-radius:16px;padding:11px;font-size:12px;color:var(--mute);background:var(--in)}.bd b{display:block;color:var(--ink);font-size:13.5px;margin:3px 0 1px}.bd .l{opacity:.45;filter:grayscale(1)}.bd .e{font-size:24px}
+.rl{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}.rl li{margin-bottom:6px}
+h2.sec{margin:16px 2px 0;font-size:20px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:9;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;max-width:560px;margin:0 auto}nav button{flex:1;border:0;background:none;color:var(--mute);padding:9px 0 8px;font-size:11.5px;font-weight:700}nav button b{display:block;font-size:20px;font-weight:400;transition:transform .15s}nav button.on{color:var(--acc)}nav button.on b{transform:translateY(-2px) scale(1.12)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#14203F;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;z-index:20}
+.pc{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:30;animation:fl 1.6s ease-in forwards;pointer-events:none}@keyframes fl{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+.fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style></head><body>
+<main id="m"></main>
+<nav><div><button data-a="nav" data-v="today"><b>🏠</b>Today</button><button data-a="nav" data-v="plan"><b>🗓️</b>Plan</button><button data-a="nav" data-v="stats"><b>📊</b>Stats</button><button data-a="nav" data-v="more"><b>⚙️</b>More</button></div></nav>
+<script>
+var LOGO='<svg viewBox="0 0 512 512"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F52B8"/><stop offset="1" stop-color="#0C1230"/></linearGradient><linearGradient id="ia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#ig)"/><g><circle cx="256" cy="256" r="170" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="26"/><circle cx="256" cy="256" r="170" fill="none" stroke="url(#ia)" stroke-width="26" stroke-linecap="round" stroke-dasharray="800 1068" transform="rotate(-90 256 256)"/><path d="M256 340C226 318 176 314 140 326V206C176 194 226 198 256 220Z" fill="#fff"/><path d="M256 340C286 318 336 314 372 326V206C336 194 286 198 256 220Z" fill="#D6E0FF"/><path d="M256 220V340" stroke="#0C1230" stroke-width="6"/><path d="M170 246h62M170 270h62M170 294h46" stroke="#A9BAEA" stroke-width="9" stroke-linecap="round"/><path d="M342 246h-62M342 270h-62M342 294h-46" stroke="#9AAEE6" stroke-width="9" stroke-linecap="round"/><circle cx="256" cy="156" r="32" fill="#14B8A6"/><path d="M242 156l10 11 20-23" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+var D=[
+["Nov 29","Sun","Set up your course tracker. List what you have actually covered and what remains in each subject.","Diagnostic: Physics work/energy and Math complex numbers. Check lecturer announcements about final coverage."],
+["Nov 30","Mon","Physics: Work and energy; work-energy theorem and power.","English: Unit 3.1 — Cultural tourism listening and note-taking."],
+["Dec 1","Tue","Math: Complex-number argument, polar form and extraction of roots.","Psychology: Chapter 3 — definition, characteristics and principles of learning."],
+["Dec 2","Wed","Physics: Linear momentum, collisions and center of mass.","Geography: Chapter 3 — physiographic divisions, highlands, lowlands and the Rift Valley."],
+["Dec 3","Thu","Math: Chapter 3.1–3.2 — relations, functions and properties of real-valued functions.","Logic: Chapter 3 — philosophy of language overview."],
+["Dec 4","Fri","Physics: Chapter 3 — properties of bulk matter, density and pressure in static fluids.","English: Unit 3.2 — present simple, past simple, present perfect and past perfect in contrast."],
+["Dec 5","Sat","Psychology: Factors influencing learning and behavioral learning theory.","Geography: Chapter 4 — drainage systems, rivers, lakes and groundwater. Weekly test and corrections."],
+["Dec 6","Sun","Logic: Cognitive and emotive meaning; intension and extension of terms.","English: Unit 3.4 — the Awramba community. Short revision of midterm material."],
+["Dec 7","Mon","Physics: Buoyant force, Archimedes’ principle and fluid applications.","Psychology: Behavioral learning examples and applications."],
+["Dec 8","Tue","Math: Types of functions and inverse functions.","Psychology: Social learning theory and observational learning."],
+["Dec 9","Wed","Geography: Chapter 5 — elements and controls of weather and climate.","Logic: Definitions — meaning, types, purposes and techniques."],
+["Dec 10","Thu","Physics: Bernoulli’s equation and moving fluids.","Psychology: Cognitive learning theory; compare the three major learning theories."],
+["Dec 11","Fri","Math: Polynomials, zeros, rational functions and their graphs.","Geography: Temperature and rainfall patterns; climate change. Logic: criteria for lexical definitions."],
+["Dec 12","Sat","Physics: Fluid mechanics problem-solving and chapter test.","Math: Logarithmic, exponential, trigonometric and hyperbolic functions. Weekly error correction."],
+["Dec 13","Sun","Geography: Chapter 6 — soil types, degradation and conservation.","Psychology: Chapter 4 — memory processes, stages and structure. Midterm-topic retrieval."],
+["Dec 14","Mon","Physics: Temperature, the zeroth law and thermal expansion.","English: Unit 4.1 — human-wildlife interaction listening."],
+["Dec 15","Tue","Math: Distance formula, division of segments, equations of lines and point-to-line distance.","Logic: Meaning and standards of critical thinking."],
+["Dec 16","Wed","Psychology: Factors affecting memory, forgetting and theories of forgetting; improving memory.","Geography: Natural vegetation, wildlife, degradation and conservation."],
+["Dec 17","Thu","Physics: Heat, work, internal energy, specific heat, latent heat, heat transfer and the first law.","English: Unit 4.2 — reading Africa’s wild animals."],
+["Dec 18","Fri","Math: Circles — equations, intersections and tangent lines.","Logic: Principles of good argument, intellectual conduct and traits of critical thinkers."],
+["Dec 19","Sat","Geography: Chapter 7 — population data, fertility, mortality and migration.","Psychology: Chapter 5 — motivation, types and theories. Weekly test and corrections."],
+["Dec 20","Sun","Physics: Thermodynamics practice and introduction to simple harmonic motion.","English: Unit 4 vocabulary — denotative/connotative meanings and revised conditionals."],
+["Dec 21","Mon","Physics: Simple pendulum and wave characteristics.","Logic: Critical-thinking barriers, benefits and chapter review."],
+["Dec 22","Tue","Psychology: Emotion and its theories; Chapter 6 — personality and its major theories.","Geography: Population distribution, socio-cultural aspects and settlement patterns."],
+["Dec 23","Wed","Math: Parabolas and ellipses.","Physics: Resonance and the Doppler effect."],
+["Dec 24","Thu","English: Unit 5 — population density listening and population-pyramid reading.","Logic: Informal fallacies — general meaning, types and fallacies of relevance."],
+["Dec 25","Fri","Physics: Image formation by thin lenses and mirrors.","Psychology: Chapter 7 — psychological disorders, causes, types and treatment techniques."],
+["Dec 26","Sat","Math: Hyperbolas and the general second-degree equation, including rotation of axes.","Geography: Economic activities — mining, forestry and fishery. Weekly test and corrections."],
+["Dec 27","Sun","Physics: Coulomb’s law, electric fields and electric potential.","English: Unit 5 — collocations and introduction to active/passive voice. Psychology: Chapter 8 — life skills."],
+["Dec 28","Mon","Physics: Current, resistance, Ohm’s law, electrical energy and power; equivalent resistance and Kirchhoff’s rules.","Logic: Fallacies of weak induction, presumption and ambiguity."],
+["Dec 29","Tue","Geography: Agriculture, manufacturing, service sector, transport and tourism.","Psychology: Chapter 9 — self-concept, self-awareness, confidence, self-control, stress and problem-solving."],
+["Dec 30","Wed","Physics: Magnetic fields, magnetic flux and electromagnetic induction.","Math: Timed analytic-geometry problem set. English: active/passive voice practice."],
+["Dec 31","Thu","Logic: Categorical propositions — standard forms, components, quality, quantity and distribution.","Psychology: Chapter 10 — time management, note-taking, study skills, test-taking and goal-setting."],
+["Jan 1","Fri","Physics: Conductors, insulators, semiconductors, diodes and transistors.","Geography: Complete the economic activities chapter. Psychology: Chapter 11 — social skills."],
+["Jan 2","Sat","Physics: Chapter 7 — applications in agriculture, industry, health, archaeology, earth/space science and power generation.","Logic: Venn diagrams, square of opposition, conversion, obversion and contraposition. English: Complete Unit 5 and a mixed Units 3–5 test."],
+["Jan 3","Sun","Physics mock: mixed problems from the remaining chapters and unfinished Unit 2 material.","Math mock: functions, complex numbers and analytic geometry. Spend at least as much time correcting as testing."],
+["Jan 4","Mon","Logic mock: Chapters 3–6 plus selected Units 1–2 questions.","Psychology mock: Chapters 3–11 and selected earlier topics. Review errors; do not merely read the answer key."],
+["Jan 5","Tue","Geography mock: Chapters 3–8 plus earlier-unit recall.","English mock: Units 3–5, followed by grammar and vocabulary correction. Finish by identifying the weakest topics in all six courses."]
+];
+
+var PH=[["Phase 1","Catch up & establish","Nov 29 – Dec 12",0,14,"#0F766E"],["Phase 2","Build depth","Dec 13 – Dec 26",14,28,"#4338CA"],["Phase 3","Complete & consolidate","Dec 27 – Jan 2",28,35,"#C2410C"],["Phase 4","Final preparation","Jan 3 – Jan 5",35,38,"#BE123C"]];
+var SC={Physics:"#2563EB",Math:"#DC2626",Logic:"#7C3AED",Psychology:"#DB2777",Geography:"#059669",English:"#D97706"};
+var MO={Nov:10,Dec:11,Jan:0},KS="s1plan:v1",KM="s1plan:meta",tab="today",rs=0,tmo=0;
+function $(s){return document.querySelector(s)}
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var S=ld(KS,{}),M=ld(KM,{theme:"auto",f:{}});if(!M.f)M.f={};
+function dt(i){var p=D[i][0].split(" ");return new Date(p[0]==="Jan"?2027:2026,MO[p[0]],+p[1])}
+var n0=new Date(),TD=Math.round((new Date(n0.getFullYear(),n0.getMonth(),n0.getDate())-dt(0))/864e5),cur=Math.max(0,Math.min(37,TD));
+function st(i){return S[i]||(S[i]={a:0,b:0,n:""})}
+function dn(i){var s=S[i];return !!(s&&s.a&&s.b)}
+function nt(i){var s=S[i];return s?(s.a?1:0)+(s.b?1:0):0}
+function ph(i){for(var k=0;k<4;k++)if(i>=PH[k][3]&&i<PH[k][4])return PH[k]}
+function subs(t){var r=[];for(var k in SC)if(new RegExp("\\b"+k+"\\b(?=:| mock:)").test(t))r.push(k);return r}
+function col(t){var s=subs(t);return s.length?SC[s[0]]:"#0F766E"}
+function hl(t){return t.replace(/\b(Physics|Math|Logic|Psychology|Geography|English)\b(?=:| mock:)/g,function(m){return '<b style="color:'+SC[m]+'">'+m+'</b>'})}
+function totals(){var t=0,d=0;for(var i=0;i<38;i++){t+=nt(i);if(dn(i))d++}return[t,d]}
+function streaks(){var b=0,r=0,i;for(i=0;i<38;i++){if(dn(i)){r++;b=Math.max(b,r)}else r=0}var c=0;i=Math.min(37,TD);if(TD<0)return[0,b];if(!dn(i))i--;while(i>=0&&dn(i)){c++;i--}return[c,b]}
+function fmin(){var s=0;for(var k in M.f)s+=M.f[k];return s}
+function ring(p,sz,sw,c,big,small){var r=(sz-sw)/2,L=2*Math.PI*r,h=sz/2;return '<div class="rg" style="width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'"><circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="'+sw+'"/><circle cx="'+h+'" cy="'+h+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(L*p)+' '+L+'" transform="rotate(-90 '+h+' '+h+')"/></svg><div class="rt"><b>'+big+'</b><span>'+small+'</span></div></div>'}
+function toast(m){var e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
+function boom(){var c=["#F59E0B","#14B8A6","#6366F1","#EC4899","#22C55E","#3B82F6"];for(var i=0;i<34;i++){var e=document.createElement("i");e.className="pc";e.style.left=Math.random()*100+"vw";e.style.background=c[i%6];e.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(e);setTimeout(function(x){x.remove()},2400,e)}}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function theme(){var t=M.theme,d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}
+var T={m:25,left:1500,run:0,end:0,id:0};
+function tf(s){return ("0"+Math.floor(s/60)).slice(-2)+":"+("0"+s%60).slice(-2)}
+function tu(){var e=$("#tm");if(e){e.textContent=tf(T.left);$("#tb").style.width=(100-T.left/(T.m*60)*100)+"%"}}
+function tgo(){if(T.run){clearInterval(T.id);T.run=0}else{T.run=1;T.end=Date.now()+T.left*1000;T.id=setInterval(function(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));tu();if(!T.left){clearInterval(T.id);T.run=0;var k=Math.max(0,Math.min(37,TD));M.f[k]=(M.f[k]||0)+T.m;sv(KM,M);vib([200,100,200]);toast("Focus session done · +"+T.m+" min 🎯");T.left=T.m*60;draw()}},250)}draw()}
+function greet(){var h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
+function tp(t,s){return '<div class="top">'+LOGO+'<div><b>'+t+'</b><span>'+s+'</span></div></div>'}
+function task(i,k){var on=st(i)[k],x=D[i][k==="a"?2:3];return '<div class="card task'+(on?' done':'')+'" data-a="tick" data-v="'+k+'" style="--c:'+col(x)+'"><div class="cb">'+(on?'✓':'')+'</div><div><div class="lab">TASK '+k.toUpperCase()+' · '+(k==="a"?'MAIN FOCUS':'SECOND PRIORITY')+'</div><p>'+hl(x)+'</p></div></div>'}
+function vToday(){var i=cur,p=ph(i),t=totals(),sk=streaks(),left=Math.max(0,37-Math.max(TD,0)),
+ sub=TD<0?"Starts in "+(-TD)+" day"+(TD===-1?"":"s"):TD>37?"Plan complete 🎓":left+" days to go";
+ var h=tp("Study Tracker","Semester 1 · Nov 29 – Jan 5")+'<div class="hero"><div><div class="hi">'+greet()+'</div><h2>Day '+(i+1)+' of 38</h2><div class="hs">'+D[i][1]+', '+D[i][0]+' · '+p[0]+'<br>'+sub+'</div><div class="pills"><span>🔥 '+sk[0]+'-day streak</span><span>✅ '+nt(i)+'/2 today</span></div></div>'+ring(t[0]/76,104,10,"#FBBF24",Math.round(t[0]/76*100)+"%","overall")+'</div><div class="strip" id="st">';
+ for(var j=0;j<38;j++){var q=ph(j);h+='<button class="chip'+(j===cur?' on':'')+(j===TD?' td':'')+'" style="--c:'+q[5]+'" data-a="day" data-v="'+j+'"><small>'+D[j][1].toUpperCase()+'</small><b>'+D[j][0].split(" ")[1]+'</b><i class="'+(dn(j)?'f':nt(j)?'h':'')+'"></i></button>'}
+ h+='</div>';
+ if(dn(i))h+='<div class="ok">🎉 Day '+(i+1)+' complete — great work!</div>';
+ h+=task(i,"a")+task(i,"b");
+ if(D[i][1]==="Sat")h+='<div class="note">📝 Saturday: do your weekly test and corrections.</div>';
+ var fm=M.f[i]||0;
+ h+='<div class="card tm"><h3 style="text-align:left">FOCUS TIMER'+(fm?' · '+fm+' MIN TODAY':'')+'</h3><div class="big" id="tm">'+tf(T.left)+'</div><div class="tbar"><i id="tb" style="width:'+(100-T.left/(T.m*60)*100)+'%"></i></div><div class="row">';
+ [15,25,45].forEach(function(m){h+='<button class="b'+(T.m===m?' on':'')+'" data-a="tm" data-v="'+m+'">'+m+' min</button>'});
+ h+='</div><div class="row" style="margin-top:10px"><button class="b p" data-a="tgo" style="min-width:130px">'+(T.run?'Pause':'Start focus')+'</button><button class="b" data-a="trs">Reset</button></div></div>';
+ h+='<div class="card"><h3>NOTES · DIFFICULT QUESTIONS</h3><textarea id="nt" placeholder="What was hard? What must you review tomorrow?">'+(S[i]?S[i].n:"").replace(/</g,"&lt;")+'</textarea></div>';
+ if(i!==TD&&TD>=0&&TD<=37)h+='<button class="b f" data-a="today">↩ Jump to today</button>';
+ return h}
+function vPlan(){var t=totals(),h=tp("Your plan","38 days · 4 phases")+'<div class="card"><h3>CALENDAR</h3><div class="cal">'+"SMTWTFS".split("").map(function(x){return "<em>"+x+"</em>"}).join("");
+ for(var i=0;i<38;i++){var q=ph(i);h+='<button class="cell'+(dn(i)?' f':nt(i)?' h':'')+(i===TD?' td':'')+(D[i][1]==="Sat"?' sat':'')+'" style="--c:'+q[5]+'" data-a="goto" data-v="'+i+'">'+D[i][0].split(" ")[1]+'<small>'+D[i][0].split(" ")[0]+'</small></button>'}
+ h+='</div><div style="font-size:11.5px;color:var(--mute);margin-top:10px">Empty = not started · half = one task · solid = day complete · dashed = Saturday test</div></div><div class="card"><h3>PHASES</h3>';
+ PH.forEach(function(p){var n=0;for(var i=p[3];i<p[4];i++)n+=nt(i);var tt=(p[4]-p[3])*2;h+='<div class="pb"><div><span><b style="color:'+p[5]+'">'+p[0]+'</b> · '+p[1]+'</span><span>'+n+'/'+tt+'</span></div><u><i style="width:'+n/tt*100+'%;background:'+p[5]+'"></i></u></div><div style="font-size:11px;color:var(--mute);margin:-6px 0 8px">'+p[2]+'</div>'});
+ return h+'</div>'}
+function vStats(){var t=totals(),sk=streaks(),fm=fmin(),h=tp("Statistics","Your progress at a glance")+'<div class="kp"><div><b>'+t[0]+'<small style="font-size:14px;color:var(--mute)"> /76</small></b><span>Tasks ticked</span></div><div><b>'+t[1]+'<small style="font-size:14px;color:var(--mute)"> /38</small></b><span>Days complete</span></div><div><b>🔥 '+sk[0]+'</b><span>Current streak</span></div><div><b>🏆 '+sk[1]+'</b><span>Best streak</span></div></div>';
+ h+='<div class="card"><h3>TASKS PER WEEK</h3><div class="bars">';
+ for(var w=0;w<6;w++){var a=w*7,b=Math.min(37,a+6),n=0;for(var i=a;i<=b;i++)n+=nt(i);var mx=(b-a+1)*2;h+='<div><span>'+n+'</span><i style="height:'+Math.max(4,n/mx*84)+'px"></i>W'+(w+1)+'</div>'}
+ h+='</div></div><div class="card"><h3>BY SUBJECT</h3>';
+ for(var k in SC){var n=0,tt=0;for(var i=0;i<38;i++)["a","b"].forEach(function(x){if(subs(D[i][x==="a"?2:3]).indexOf(k)>-1){tt++;if(S[i]&&S[i][x])n++}});h+='<div class="pb"><div><b style="color:'+SC[k]+'">'+k+'</b><span>'+n+'/'+tt+'</span></div><u><i style="width:'+(tt?n/tt*100:0)+'%;background:'+SC[k]+'"></i></u></div>'}
+ var p1=1;for(var i=0;i<14;i++)if(!dn(i))p1=0;
+ var B=[["🌱","First step","Tick any task",t[0]>=1],["⭐","Perfect day","Complete a full day",t[1]>=1],["🔥","3-day streak","3 days in a row",sk[1]>=3],["⚡","Week warrior","7 days in a row",sk[1]>=7],["🎯","Halfway","38 tasks done",t[0]>=38],["🧠","Deep focus","5 hours of focus",fm>=300],["🏁","Phase 1 done","All 14 days",p1],["🎓","Finisher","All 76 tasks",t[0]>=76]];
+ h+='</div><div class="card"><h3>ACHIEVEMENTS · '+B.filter(function(x){return x[3]}).length+'/8 · FOCUS '+(fm/60).toFixed(1)+' H</h3><div class="bd">';
+ B.forEach(function(x){h+='<div class="'+(x[3]?'':'l')+'"><span class="e">'+x[0]+'</span><b>'+x[1]+'</b>'+x[2]+'</div>'});
+ return h+'</div></div>'}
+function vMore(){return tp("More","Settings, rules & backup")+'<div class="card"><h3>APPEARANCE</h3><div class="row">'+["auto","light","dark"].map(function(x){return '<button class="b'+(M.theme===x?' on':'')+'" data-a="th" data-v="'+x+'">'+x[0].toUpperCase()+x.slice(1)+'</button>'}).join("")+'</div></div>'
++'<div class="card"><h3>PLAN RULES</h3><ol class="rl"><li><b>Missed a day?</b> Don’t double tomorrow. Resume the next scheduled day.</li><li><b>Low motivation?</b> 90-minute recovery: 45 min hardest topic · 30 min active recall · 15 min review mistakes.</li><li><b>Planning</b> max 10 minutes a day. Start the first task first.</li><li><b>Error log:</b> understanding, forgotten formula, misreading, wrong method, careless error or lack of time.</li><li><b>Adjust using evidence</b> (scores, mock tests), not feelings.</li><li><b>Protect sleep:</b> 23:00 – 7:30.</li></ol></div>'
++'<div class="card"><h3>BACKUP & RESTORE</h3><textarea id="bk" placeholder="Tap Export to fill this box with your progress code. To restore, paste a code here and tap Import."></textarea><div class="row" style="margin-top:8px"><button class="b p" data-a="exp">Export & copy</button><button class="b" data-a="imp">Import</button></div></div>'
++'<div class="card"><h3>DANGER ZONE</h3><button class="b f" id="rs" data-a="rst">Reset all progress</button></div>'
++'<div class="card" style="text-align:center">'+LOGO.replace("<svg",'<svg style="width:64px;height:64px;border-radius:18px"')+'<div style="font-weight:700;margin-top:8px">Study Tracker 2.0</div><div style="font-size:12px;color:var(--mute)">Semester 1 Academic Master Plan · works offline</div></div>'}
+function draw(){var m=$("#m");m.className="fade";m.innerHTML=tab==="today"?vToday():tab==="plan"?vPlan():tab==="stats"?vStats():vMore();
+ document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.v===tab?"on":""});
+ var s=$("#st"),c=s&&s.querySelector(".on");if(c)s.scrollLeft=c.offsetLeft-s.clientWidth/2+c.clientWidth/2}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(!t)return;var a=t.dataset.a,v=t.dataset.v;
+ if(a==="nav"){tab=v;window.scrollTo(0,0);draw()}
+ else if(a==="day"){cur=+v;draw()}
+ else if(a==="goto"){cur=+v;tab="today";window.scrollTo(0,0);draw()}
+ else if(a==="today"){cur=Math.max(0,Math.min(37,TD));draw()}
+ else if(a==="tick"){var s=st(cur),was=dn(cur);s[v]=s[v]?0:1;sv(KS,S);vib(15);draw();if(!was&&dn(cur)){boom();vib([30,60,30])}}
+ else if(a==="tgo")tgo();
+ else if(a==="tm"){if(!T.run){T.m=+v;T.left=T.m*60;draw()}}
+ else if(a==="trs"){clearInterval(T.id);T.run=0;T.left=T.m*60;draw()}
+ else if(a==="th"){M.theme=v;sv(KM,M);theme();draw()}
+ else if(a==="exp"){var b=$("#bk");b.value=JSON.stringify({S:S,M:M});b.select();try{navigator.clipboard.writeText(b.value);toast("Progress code copied")}catch(x){toast("Select all and copy the code")}}
+ else if(a==="imp"){try{var o=JSON.parse($("#bk").value);if(!o.S)throw 0;S=o.S;M=o.M||M;if(!M.f)M.f={};sv(KS,S);sv(KM,M);theme();toast("Progress restored ✅");draw()}catch(x){toast("That code isn’t valid")}}
+ else if(a==="rst"){if(!rs){rs=1;t.className="b f w";t.textContent="Tap again to erase everything";setTimeout(function(){rs=0;var r=$("#rs");if(r){r.className="b f";r.textContent="Reset all progress"}},4000)}else{S={};M.f={};sv(KS,S);sv(KM,M);rs=0;toast("Progress erased");draw()}}});
+document.addEventListener("input",function(e){if(e.target.id==="nt"){st(cur).n=e.target.value;clearTimeout(tmo);tmo=setTimeout(function(){sv(KS,S)},300)}});
+try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",theme)}catch(e){}
+theme();draw();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script></body></html>
