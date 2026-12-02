@@ -54,6 +54,12 @@ nav div{display:flex;max-width:560px;margin:0 auto}nav button{flex:1;border:0;ba
 .grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}.sh h4{margin:0 0 8px;font-size:17px;text-align:center}.fn{font-weight:700;text-align:center;word-break:break-all}.fs{color:var(--mute);font-size:12.5px;text-align:center;margin:4px 0 10px}.ic2{font-size:34px;text-align:center}.b.w2{color:#DC2626;border-color:#DC2626}
 .lr{display:flex;align-items:center;gap:11px;width:100%;background:var(--in);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:var(--ink);text-align:left}.lr div{flex:1;min-width:0}.lr b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr small{color:var(--mute)}.lt{width:26px;height:26px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
 .fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pv{position:fixed;inset:0;z-index:50;background:#1a1a1a;display:flex;flex-direction:column}
+.pvb{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#111;border-bottom:1px solid #333;min-height:52px}
+.pvb .pvc{flex:1;min-width:0;font-weight:700;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvb .pvs{font-size:11px;color:#999;margin-top:1px}
+.pvb button{flex:none;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600}
+.pvf{flex:1;width:100%;border:0;background:#1a1a1a}
 </style></head><body>
 <main id="m"></main><input type="file" id="fi" accept="application/pdf,.pdf" hidden><div id="ov"></div>
 <nav><div><button data-a="nav" data-v="today"><b>🏠</b>Today</button><button data-a="nav" data-v="plan"><b>🗓️</b>Plan</button><button data-a="nav" data-v="lib"><b>📚</b>Library</button><button data-a="nav" data-v="stats"><b>📊</b>Stats</button><button data-a="nav" data-v="more"><b>⚙️</b>More</button></div></nav>
@@ -178,18 +184,23 @@ function idb(){return new Promise(function(r,j){if(DB)return r(DB);var q=indexed
 function pdb(m,k,v){return idb().then(function(d){return new Promise(function(r,j){var t=d.transaction("p",m==="get"?"readonly":"readwrite"),s=t.objectStore("p"),q=m==="get"?s.get(k):m==="put"?s.put(v,k):s.delete(k);t.oncomplete=function(){r(q.result)};t.onerror=t.onabort=function(){j(t.error)}})})}
 function pdfRow(i,k){var m=P[pk(i,k)],c=col(D[i][k==="a"?2:3]);
  if(!m)return '<button class="pd add" style="--c:'+c+'" data-a="att" data-v="'+pk(i,k)+'">＋ Attach master questions (PDF)</button>';
- return '<div class="pd" style="--c:'+c+'"><span class="pi">📄</span><div class="pn"><b>'+esc(m.n)+'</b><small>'+sz(m.s)+' · added '+m.d+'</small></div><button class="b p sm" data-a="opn" data-v="'+pk(i,k)+'">Open</button><button class="b sm" data-a="pm" data-v="'+pk(i,k)+'">⋯</button></div>'}
+ return '<div class="pd" style="--c:'+c+'"><span class="pi">📄</span><div class="pn"><b>'+esc(m.n)+'</b><small>'+sz(m.s)+' · added '+m.d+'</small></div><button class="b p sm" data-a="opn" data-v="'+pk(i,k)+'">📖 Open</button><button class="b sm" data-a="pm" data-v="'+pk(i,k)+'">⋯</button></div>'}
 function pick(v){tg=v;var f=$("#fi");f.value="";f.click()}
 $("#fi").onchange=function(e){var f=e.target.files[0];if(!f||!tg)return;var key=tg;
  if(!(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){toast("Please choose a PDF file");return}
  pdb("put",key,f).then(function(){P[key]={n:f.name,s:f.size,d:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"})};sv(KP,P);try{navigator.storage.persist()}catch(x){}toast("PDF saved in the app ✅");draw()}).catch(function(){toast("Couldn’t save — phone storage may be full")})};
 function getF(key){return pdb("get",key).then(function(b){if(!b)throw 0;return new File([b],P[key].n,{type:"application/pdf"})})}
-function save(f){var u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);toast("Saved to Downloads — tap it there to pick an app")}
-function openWith(key){getF(key).then(function(f){if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:f.name}).catch(function(e){if(!e||e.name!=="AbortError")save(f)});save(f)}).catch(function(){toast("PDF not found — please attach it again")})}
+var pvURL=null;
+function closePV(){var v=$("#pv");if(!v)return;v.remove();if(pvURL){URL.revokeObjectURL(pvURL);pvURL=null}document.body.style.overflow=""}
+function openPDF(key){getF(key).then(function(f){var m=P[key];pvURL=URL.createObjectURL(new Blob([f],{type:"application/pdf"}));
+var d=document.createElement("div");d.className="pv";d.id="pv";
+d.innerHTML='<div class="pvb"><button data-a="cpv">✕ Close</button><div><div class="pvc">'+esc(m.n)+'</div><div class="pvs">'+who(key)+' · '+sz(m.s)+'</div></div><button data-a="spv" data-v="'+key+'">⬇ Save</button></div><iframe class="pvf" src="'+pvURL+'#toolbar=1&navpanes=0&scrollbar=1" allowfullscreen></iframe>';
+document.body.appendChild(d);document.body.style.overflow="hidden"}).catch(function(){toast("PDF not found — please attach it again")})}
+function save(f){var u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},120000);toast("Saved to Downloads 📥")}
 function sheet(x){$("#ov").innerHTML='<div class="ovl" data-a="x"><div class="sh">'+x+'</div></div>'}
 function shut(){$("#ov").innerHTML=""}
 function who(key){return "Day "+(+key.slice(0,-1)+1)+" · Task "+key.slice(-1).toUpperCase()}
-function pm(key){var m=P[key];sheet('<div class="grab"></div><h4>'+who(key)+'</h4><div class="fn">📄 '+esc(m.n)+'</div><div class="fs">'+sz(m.s)+' · added '+m.d+'</div><button class="b p f" data-a="opn" data-v="'+key+'">Open with…</button><button class="b f" data-a="dl" data-v="'+key+'">Save a copy to Downloads</button><button class="b f" data-a="rep" data-v="'+key+'">Replace PDF</button><button class="b f w2" data-a="del" data-v="'+key+'">Remove PDF</button><button class="b f" data-a="x">Close</button>')}
+function pm(key){var m=P[key];sheet('<div class="grab"></div><h4>'+who(key)+'</h4><div class="fn">📄 '+esc(m.n)+'</div><div class="fs">'+sz(m.s)+' · added '+m.d+'</div><button class="b p f" data-a="opn" data-v="'+key+'">📖 Open</button><button class="b f" data-a="rep" data-v="'+key+'">Replace PDF</button><button class="b f w2" data-a="del" data-v="'+key+'">Remove PDF</button><button class="b f" data-a="x">Close</button>')}
 function ask(key){var m=P[key];sheet('<div class="grab"></div><div class="ic2">⚠️</div><h4>Are you sure?</h4><div class="fs">You’re about to permanently delete<br><b>'+esc(m.n)+'</b><br>from '+who(key)+'.<br>This can’t be undone.</div><button class="b f w" data-a="delok" data-v="'+key+'">Yes, delete it</button><button class="b f" data-a="x">Cancel</button>')}
 function est(){try{navigator.storage.estimate().then(function(e){var a=$("#sg");if(a)a.textContent=sz(e.usage||0);navigator.storage.persisted().then(function(p){var b=$("#sp");if(b&&p)b.textContent="App storage · 🔒 protected"})})}catch(x){}}
 function vLib(){var n=Object.keys(P).length,h=tp("PDF library","Master questions by day")+'<div class="kp"><div><b>'+n+'<small style="font-size:14px;color:var(--mute)"> /76</small></b><span>PDFs attached</span></div><div><b id="sg">…</b><span id="sp">App storage used</span></div></div>';
@@ -211,8 +222,10 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-a]")
  else if(a==="att")pick(v);
  else if(a==="rep"){shut();pick(v)}
  else if(a==="pm")pm(v);
- else if(a==="opn"){shut();openWith(v)}
- else if(a==="dl"){shut();getF(v).then(save).catch(function(){toast("PDF not found")})}
+ else if(a==="opn"){shut();openPDF(v)}
+ else if(a==="cpv")closePV()
+ else if(a==="spv"){getF(v).then(save).catch(function(){toast("PDF not found")})}
+
  else if(a==="del")ask(v);
  else if(a==="delok"){pdb("del",v).then(function(){delete P[v];sv(KP,P);shut();toast("PDF removed");draw()}).catch(function(){toast("Couldn’t remove it")})}
  else if(a==="th"){M.theme=v;sv(KM,M);theme();draw()}
