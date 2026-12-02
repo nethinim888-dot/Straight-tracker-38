@@ -1,1 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Tracker Backup</title>
+<style>
+body{font-family:Arial,sans-serif;background:#101827;color:#fff;padding:24px;max-width:600px;margin:auto}
+button{background:#3978ed;color:white;border:0;padding:14px 20px;border-radius:9px;font-size:16px;width:100%;margin-top:18px}
+p{color:#c5cede;line-height:1.5}
+#status{margin-top:20px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h2>Study Tracker — Full Backup</h2>
+<p>This exports your tracker data and saved PDF files. It does not delete or modify anything.</p>
+<button id="backup">Create Full Backup</button>
+<p id="status">Ready.</p>
 
+<script>
+const status = document.getElementById("status");
+const button = document.getElementById("backup");
+
+function readBlob(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("s1pdf", 1);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onupgradeneeded = () => {
+      request.transaction.abort();
+      reject(new Error("The PDF database was not found."));
+    };
+  });
+}
+
+function getPDFs(db) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("p", "readonly");
+    const store = tx.objectStore("p");
+    const keysRequest = store.getAllKeys();
+    const valuesRequest = store.getAll();
+
+    tx.oncomplete = async () => {
+      try {
+        const keys = keysRequest.result;
+        const values = valuesRequest.result;
+        const pdfs = [];
+
+        for (let i = 0; i < values.length; i++) {
+          const value = values[i];
+          if (!(value instanceof Blob)) continue;
+
+          pdfs.push({
+            key: keys[i],
+            name: value.name || "document.pdf",
+            type: value.type || "application/pdf",
+            data: await readBlob(value)
+          });
+        }
+        resolve(pdfs);
+      } catch (error) {
+        reject(error);
+      }
+    };
+
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+button.addEventListener("click", async () => {
+  button.disabled = true;
+  status.textContent = "Creating backup. Please wait...";
+
+  let db;
+
+  try {
+    const localData = {};
+    [
+      "s1plan:v1",
+      "s1plan:meta",
+      "s1plan:pdf"
+    ].forEach(key => {
+      localData[key] = localStorage.getItem(key);
+    });
+
+    db = await openDatabase();
+    const pdfs = await getPDFs(db);
+    db.close();
+
+    const backup = {
+      app: "Study Tracker",
+      backupDate: new Date().toISOString(),
+      localStorage: localData,
+      pdfFiles: pdfs
+    };
+
+    const file = new Blob(
+      [JSON.stringify(backup)],
+      {type: "application/json"}
+    );
+
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "study-tracker-full-backup.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    status.textContent =
+      "Backup created. PDF files included: " + pdfs.length +
+      ". Keep the downloaded JSON file safe.";
+  } catch (error) {
+    if (db) db.close();
+    status.textContent = "Backup failed: " + error.message;
+  }
+
+  button.disabled = false;
+});
+</script>
+</body>
+</html>
