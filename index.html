@@ -54,12 +54,17 @@ nav div{display:flex;max-width:560px;margin:0 auto}nav button{flex:1;border:0;ba
 .grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}.sh h4{margin:0 0 8px;font-size:17px;text-align:center}.fn{font-weight:700;text-align:center;word-break:break-all}.fs{color:var(--mute);font-size:12.5px;text-align:center;margin:4px 0 10px}.ic2{font-size:34px;text-align:center}.b.w2{color:#DC2626;border-color:#DC2626}
 .lr{display:flex;align-items:center;gap:11px;width:100%;background:var(--in);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:var(--ink);text-align:left}.lr div{flex:1;min-width:0}.lr b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr small{color:var(--mute)}.lt{width:26px;height:26px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
 .fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.pv{position:fixed;inset:0;z-index:50;background:#1a1a1a;display:flex;flex-direction:column}
-.pvb{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#111;border-bottom:1px solid #333;min-height:52px}
+.pv{position:fixed;inset:0;z-index:50;background:#1a1a1a;display:flex;flex-direction:column;touch-action:pan-y}
+.pvb{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#111;border-bottom:1px solid #333;min-height:52px;flex:none}
 .pvb .pvc{flex:1;min-width:0;font-weight:700;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pvb .pvs{font-size:11px;color:#999;margin-top:1px}
-.pvb button{flex:none;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600}
-.pvf{flex:1;width:100%;border:0;background:#1a1a1a}
+.pvb button{flex:none;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.pvpg{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#111;border-top:1px solid #333;flex:none}
+.pvpg button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:9px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer}.pvpg button:disabled{opacity:.3}
+.pvpg span{color:#ccc;font-size:13px}
+.pvs2{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;background:#2a2a2a}
+.pvs2 canvas{max-width:100%;box-shadow:0 4px 20px rgba(0,0,0,.5);display:block}
+.pvld{color:#aaa;font-size:14px;padding:40px;text-align:center}
 </style></head><body>
 <main id="m"></main><input type="file" id="fi" accept="application/pdf,.pdf" hidden><div id="ov"></div>
 <nav><div><button data-a="nav" data-v="today"><b>🏠</b>Today</button><button data-a="nav" data-v="plan"><b>🗓️</b>Plan</button><button data-a="nav" data-v="lib"><b>📚</b>Library</button><button data-a="nav" data-v="stats"><b>📊</b>Stats</button><button data-a="nav" data-v="more"><b>⚙️</b>More</button></div></nav>
@@ -190,12 +195,17 @@ $("#fi").onchange=function(e){var f=e.target.files[0];if(!f||!tg)return;var key=
  if(!(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){toast("Please choose a PDF file");return}
  pdb("put",key,f).then(function(){P[key]={n:f.name,s:f.size,d:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"})};sv(KP,P);try{navigator.storage.persist()}catch(x){}toast("PDF saved in the app ✅");draw()}).catch(function(){toast("Couldn’t save — phone storage may be full")})};
 function getF(key){return pdb("get",key).then(function(b){if(!b)throw 0;return new File([b],P[key].n,{type:"application/pdf"})})}
-var pvURL=null;
-function closePV(){var v=$("#pv");if(!v)return;v.remove();if(pvURL){URL.revokeObjectURL(pvURL);pvURL=null}document.body.style.overflow=""}
-function openPDF(key){getF(key).then(function(f){var m=P[key];pvURL=URL.createObjectURL(new Blob([f],{type:"application/pdf"}));
+var pvURL=null,pdfjsLib=null,pvDoc=null,pvPage=1,pvTotal=0,pvKey=null;
+function closePV(){var v=$("#pv");if(!v)return;pvDoc=null;pvPage=1;pvTotal=0;pvKey=null;v.remove();if(pvURL){URL.revokeObjectURL(pvURL);pvURL=null}document.body.style.overflow=""}
+function pvRender(n){if(!pvDoc)return;pvDoc.getPage(n).then(function(pg){var sc=Math.min((window.innerWidth-24)/pg.getViewport({scale:1}).width,2.5);var vp=pg.getViewport({scale:sc*window.devicePixelRatio||sc});var c=document.createElement("canvas");var ctx=c.getContext("2d");c.width=vp.width;c.height=vp.height;c.style.width=(vp.width/(window.devicePixelRatio||1))+"px";c.style.height=(vp.height/(window.devicePixelRatio||1))+"px";var wrap=$("#pvw");if(!wrap)return;var old=wrap.querySelector("[data-pg='"+n+"']");if(old)old.replaceWith(c);c.dataset.pg=n;pg.render({canvasContext:ctx,viewport:vp})}).catch(function(){})}
+function pvNav(d){var n=pvPage+d;if(n<1||n>pvTotal)return;pvPage=n;var w=$("#pvw");if(w)w.innerHTML='<div class="pvld">Loading page '+n+"…</div>";pvRender(n);var pi=$("#ppi");if(pi)pi.textContent="Page "+n+" / "+pvTotal;var pb=document.querySelectorAll(".pvpg button");if(pb[0])pb[0].disabled=n<=1;if(pb[1])pb[1].disabled=n>=pvTotal}
+function loadPDFjs(cb){if(pdfjsLib)return cb();var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=function(){pdfjsLib=window.pdfjsLib;pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";cb()};document.head.appendChild(s)}
+function openPDF(key){getF(key).then(function(f){var m=P[key];pvKey=key;
 var d=document.createElement("div");d.className="pv";d.id="pv";
-d.innerHTML='<div class="pvb"><button data-a="cpv">✕ Close</button><div><div class="pvc">'+esc(m.n)+'</div><div class="pvs">'+who(key)+' · '+sz(m.s)+'</div></div><button data-a="spv" data-v="'+key+'">⬇ Save</button></div><iframe class="pvf" src="'+pvURL+'#toolbar=1&navpanes=0&scrollbar=1" allowfullscreen></iframe>';
-document.body.appendChild(d);document.body.style.overflow="hidden"}).catch(function(){toast("PDF not found — please attach it again")})}
+d.innerHTML='<div class="pvb"><button data-a="cpv">✕ Close</button><div><div class="pvc">'+esc(m.n)+'</div><div class="pvs">'+who(key)+' · '+sz(m.s)+'</div></div><button data-a="spv" data-v="'+key+'">⬇ Save</button></div><div class="pvs2" id="pvw"><div class="pvld">Loading PDF…</div></div><div class="pvpg"><button data-a="pvp" data-v="-1" disabled>‹ Prev</button><span id="ppi">Page 1 / …</span><button data-a="pvp" data-v="1">Next ›</button></div>';
+document.body.appendChild(d);document.body.style.overflow="hidden";
+loadPDFjs(function(){f.arrayBuffer().then(function(ab){pdfjsLib.getDocument({data:ab}).promise.then(function(doc){pvDoc=doc;pvTotal=doc.numPages;pvPage=1;var pi=$("#ppi");if(pi)pi.textContent="Page 1 / "+pvTotal;var w=$("#pvw");if(w)w.innerHTML="";pvRender(1);var pb=document.querySelectorAll(".pvpg button");if(pb[1])pb[1].disabled=pvTotal<=1}).catch(function(){var w=$("#pvw");if(w)w.innerHTML='<div class="pvld">Could not load PDF. Try saving it and opening in a PDF app.</div>'})})})
+}).catch(function(){toast("PDF not found — please attach it again")})}
 function save(f){var u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},120000);toast("Saved to Downloads 📥")}
 function sheet(x){$("#ov").innerHTML='<div class="ovl" data-a="x"><div class="sh">'+x+'</div></div>'}
 function shut(){$("#ov").innerHTML=""}
@@ -224,6 +234,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-a]")
  else if(a==="pm")pm(v);
  else if(a==="opn"){shut();openPDF(v)}
  else if(a==="cpv")closePV()
+ else if(a==="pvp")pvNav(+v)
  else if(a==="spv"){getF(v).then(save).catch(function(){toast("PDF not found")})}
 
  else if(a==="del")ask(v);
